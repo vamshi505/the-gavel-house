@@ -109,7 +109,8 @@ function computePlayingXII(t, pitchDesc=''){
       const id = parseInt(rawId, 10);
       const p = state.players[id];
       if (!validSquadSet.has(id) || !p || cleanIds.includes(id)) continue;
-      if (p.os && os >= 4) continue;
+      const maxOS = (state.activeSeasonRules && state.activeSeasonRules.includes('FIVE_OS_XI')) ? 5 : 4;
+      if (p.os && os >= maxOS) continue;
       cleanIds.push(id);
       if (p.os) os++;
     }
@@ -123,7 +124,7 @@ function computePlayingXII(t, pitchDesc=''){
     }
     if (cleanIds.length === 11) {
       const xi = cleanIds.map(id => state.players[id]).filter(Boolean);
-      const impact = sanitizeImpactForXI(t, cleanIds, t.customImpact, pitchDesc || t.home);
+      const impact = (state.activeSeasonRules && state.activeSeasonRules.includes('NO_IMPACT_SUB')) ? null : sanitizeImpactForXI(t, cleanIds, t.customImpact, pitchDesc || t.home);
       return { xi, impact };
     }
   }
@@ -3136,9 +3137,17 @@ function executeNextSeasonTransition(gmSelectedIds){
 
   sfxTrade();
   pushTicker(`🔥 SEASON ${nextSeason} ${auctionType} LIVE! UP TO ${maxRetain} STARS RETAINED PER TEAM — PURSES RESET!`);
-  showToast(`🔥 Season ${nextSeason} ${auctionType} Ready! Head to STAGE to start bidding!`);
+  showToast(`🔥 Season ${nextSeason} ${auctionType} Ready!`);
   switchView('stage');
   renderAll(); saveState();
+
+  // Inject 10 Indian + 10 Overseas Youngsters & Convene Annual IPL Board Meeting + Coach Review!
+  if (typeof injectAnnualYouthIntake === 'function') {
+    injectAnnualYouthIntake(nextSeason);
+  }
+  if (typeof openIPLBoardMeetingModal === 'function') {
+    setTimeout(() => openIPLBoardMeetingModal(nextSeason), 450);
+  }
 }
 
 function downloadSeasonPosterPNG(){

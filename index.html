@@ -12,7 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=64" />
+<link rel="stylesheet" href="styles.css?v=65" />
 </head>
 <body class="theme-hud">
 <canvas id="confettiCanvas" style="position:fixed;inset:0;pointer-events:none;z-index:85"></canvas>
@@ -34,7 +34,7 @@
       <div class="brand">
         <div class="crest">IPL</div>
         <div class="brand-text">
-          <h1>The Gavel House <span style="font-size:10px;color:#38bdf8;font-style:normal;vertical-align:middle">v64</span></h1>
+          <h1>The Gavel House <span style="font-size:10px;color:#38bdf8;font-style:normal;vertical-align:middle">v65</span></h1>
           <p id="hdrSub">520 Players • ₹120 Cr • ₹25 Cr Cap</p>
         </div>
       </div>
@@ -49,6 +49,8 @@
       <button class="btn btn-sm" onclick="openSoldLogDrawer();toggleTopTools(false)">📜 Sold Log</button>
       <button class="btn btn-sm" onclick="openMatrixDrawer();toggleTopTools(false)">📊 Matrix</button>
       <button class="btn btn-sm" onclick="openCoachMarketDrawer();toggleTopTools(false)">👔 Coaches</button>
+      <button class="btn btn-sm" onclick="openIPLBoardMeetingModal();toggleTopTools(false)">🏛️ IPL Board</button>
+      <button class="btn btn-sm" onclick="openPreAuctionCoachReview();toggleTopTools(false)">📋 Coach Review</button>
       <button class="btn btn-sm on" id="btnSound" title="Toggle Stadium Sound FX">🔊 Sound</button>
       <button class="btn btn-sm on" id="btnVoice" title="Toggle Dual English Voice">🗣️ Voice</button>
       <button class="btn btn-gold btn-sm" id="btnSettings" title="Arena Settings">⚙️ Settings</button>
@@ -1360,6 +1362,46 @@
   </div>
 </div>
 
+<!-- V65: ANNUAL IPL GOVERNING COUNCIL / BOARD MEETING MODAL -->
+<div class="backdrop" id="boardMeetingBackdrop" style="z-index:86" onclick="if(event.target===this)implementBoardRuleAndContinue(true)">
+  <div class="drawer" style="max-width:680px">
+    <div class="drawer-head">
+      <div>
+        <div class="sec-title" id="bmTitle">🏛️ IPL BOARD MEETING</div>
+        <div style="font-size:11.5px;color:var(--muted)" id="bmSub">Annual Rule Changes &amp; GM/Player Reactions</div>
+      </div>
+      <button class="icon-btn" onclick="implementBoardRuleAndContinue(true)">✕</button>
+    </div>
+    <div id="bmRuleBox" style="background:var(--input-bg);border:1.5px solid var(--gold);border-radius:6px;padding:10px"></div>
+    <div style="font-size:10.5px;font-weight:800;color:var(--muted);font-family:'IBM Plex Mono',monospace">LIVE GM &amp; PLAYER REACTIONS</div>
+    <div class="chat-feed" id="bmReactionsFeed" style="max-height:28vh"></div>
+    <div style="display:flex;gap:6px">
+      <input type="text" id="bmQuestionInput" class="input-box" placeholder="Question or challenge the IPL Board on this rule..." onkeydown="if(event.key==='Enter')questionIPLBoard()" />
+      <button class="btn btn-blue btn-sm" onclick="questionIPLBoard()">Ask Board</button>
+    </div>
+    <div class="btn-row" style="margin-top:4px">
+      <button class="btn btn-gold" onclick="implementBoardRuleAndContinue(true)">✅ Implement Rule &amp; Continue</button>
+      <button class="btn btn-red" onclick="implementBoardRuleAndContinue(false)">✕ Reject Proposal</button>
+    </div>
+  </div>
+</div>
+
+<!-- V65: PRE-AUCTION COACHING STAFF REVIEW MODAL (AI GMs + USER GM) -->
+<div class="backdrop" id="coachReviewBackdrop" style="z-index:84" onclick="if(event.target===this)closeCoachReviewModal()">
+  <div class="drawer" style="max-width:660px">
+    <div class="drawer-head">
+      <div>
+        <div class="sec-title">👔 PRE-AUCTION COACHING STAFF REVIEW</div>
+        <div style="font-size:11.5px;color:var(--muted)">Every GM (AI &amp; User) decides whether to retain or replace their coaching staff</div>
+      </div>
+      <button class="icon-btn" onclick="closeCoachReviewModal()">✕</button>
+    </div>
+    <div id="crUserBox"></div>
+    <div style="font-size:10.5px;font-weight:800;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:4px">AI FRANCHISE GM DECISIONS</div>
+    <div class="chat-feed" id="crAIFeed" style="max-height:36vh"></div>
+  </div>
+</div>
+
 <!-- Celebratory SOLD Overlay -->
 <div class="sold-overlay" id="soldOverlay">
   <div class="sold-stamp">
@@ -1423,13 +1465,14 @@
 <div class="toast" id="toast"></div>
 
 
-<script src="players.js?v=64"></script>
-<script src="state.js?v=64"></script>
-<script src="offline-engine.js?v=64"></script>
-<script src="ai-engine.js?v=64"></script>
-<script src="multiplayer.js?v=64"></script>
-<script src="season.js?v=64"></script>
-<script src="international.js?v=64"></script>
-<script src="ui.js?v=64"></script>
+<script src="players.js?v=65"></script>
+<script src="state.js?v=65"></script>
+<script src="offline-engine.js?v=65"></script>
+<script src="ai-engine.js?v=65"></script>
+<script src="multiplayer.js?v=65"></script>
+<script src="season.js?v=65"></script>
+<script src="international.js?v=65"></script>
+<script src="board-and-youth.js?v=65"></script>
+<script src="ui.js?v=65"></script>
 </body>
 </html>
