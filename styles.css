@@ -1398,3 +1398,77 @@
 .lm-batter-row.active { color: #ffffff; font-weight: 700; }
 .lm-bowler-row { color: #38bdf8; font-weight: 700; padding: 2px 0; }
 .lm-last-wkt { color: var(--muted); font-size: 10.5px; margin-top: 3px; }
+
+/* ============================================================================
+   V64: BROADCAST MATCH CENTRE REDESIGN + RETIREMENT & INTL PRESS MEET
+   ============================================================================ */
+.lm-drawer {
+  max-width: 860px !important;
+  max-height: 94vh !important;
+  padding: 14px 14px 20px !important;
+  gap: 8px !important;
+}
+.lm-drawer > * { flex-shrink: 0; }
+.lm-broadcast-hero {
+  background: linear-gradient(135deg, #070d1f 0%, #101c38 55%, #091124 100%);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+}
+.lm-format-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  background: #38bdf8;
+  color: #060a14;
+  letter-spacing: 0.6px;
+}
+.lm-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.lm-tab-btn {
+  padding: 8px 6px;
+  border-radius: 5px;
+  border: 1.5px solid var(--card-border);
+  background: var(--input-bg);
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+.lm-tab-btn.active {
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #060a14;
+  border-color: #fde047;
+}
+.lm-tab-pane { display: none; flex-direction: column; gap: 8px; }
+.lm-tab-pane.active { display: flex; }
+.lm-controls-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+@media (max-width: 560px) {
+  .lm-controls-bar { grid-template-columns: repeat(3, 1fr); }
+}
+.lm-scorecard-box {
+  background: var(--input-bg);
+  border: 1.5px solid var(--gold);
+  border-radius: 6px;
+  padding: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.pill-retired {
+  background: #475569 !important;
+  color: #e2e8f0 !important;
+  border: 1.5px solid #94a3b8 !important;
+}

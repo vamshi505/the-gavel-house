@@ -309,22 +309,24 @@ function swapIntlSquadPlayer(outId, inId){
   renderIntlHub();
 }
 
-function startIntlTournament(mode){
+function startIntlTournament(mode, format='T20I'){
   const ic = ensureIntlCareerState();
   if (!ic.myTeamId) { showToast('Select one of the Top 10 International Teams first!'); return; }
   ic.mode = mode;
+  ic.format = format;
   ic.results = [];
   ic.nextIdx = 0;
   ic.finished = false;
   ic.trophyWon = false;
+  ic.pressMeetDone = false;
 
   if (mode === 'SERIES') {
     const opp = document.getElementById('intlOppSelect')?.value || ic.oppTeamId || 'AUS';
     ic.oppTeamId = opp === ic.myTeamId ? (ic.teams.find(t => t.id !== ic.myTeamId)?.id || 'ENG') : opp;
     ic.fixtures = [
-      { label: '1st T20I', t1: ic.myTeamId, t2: ic.oppTeamId },
-      { label: '2nd T20I', t1: ic.oppTeamId, t2: ic.myTeamId },
-      { label: '3rd T20I (Decider)', t1: ic.myTeamId, t2: ic.oppTeamId }
+      { label: `1st ${format}`, t1: ic.myTeamId, t2: ic.oppTeamId, format },
+      { label: `2nd ${format}`, t1: ic.oppTeamId, t2: ic.myTeamId, format },
+      { label: `3rd ${format} (Decider)`, t1: ic.myTeamId, t2: ic.oppTeamId, format }
     ];
   } else {
     // 10-Team ICC T20 World Cup: 5-Team Group (4 group games + Semi-Final + Final!)
@@ -364,7 +366,7 @@ function playNextIntlMatch(){
 
   closeIntlCareerHub();
   startLiveMatchSimulation(
-    { label: `🌍 ${fx.label}`, t1Id: team1.id, t2Id: team2.id, t1: team1, t2: team2, pitch: team1.home, isInternational: true, customXI1: xi1, customXI2: xi2 },
+    { label: `🌍 ${fx.label}`, format: fx.format || ic.format || 'T20I', t1Id: team1.id, t2Id: team2.id, t1: team1, t2: team2, pitch: team1.home, isInternational: true, customXI1: xi1, customXI2: xi2 },
     { tossWinner, decision, batFirstId, dew: 'Light Evening Dew' }
   );
 }
@@ -512,10 +514,15 @@ function renderIntlHub(){
         </div>
         ${ic.trophyWon ? `<span class="pill pill-live">🏆 CHAMPION</span>` : ''}
       </div>
-      <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:8px">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px">
         <select id="intlOppSelect" class="input-box" style="padding:6px 8px;font-size:11px">${oppOpts}</select>
-        <button class="btn btn-blue btn-sm" onclick="startIntlTournament('SERIES')">🏏 3-Match Series</button>
-        <button class="btn btn-gold btn-sm" onclick="startIntlTournament('WORLDCUP')">🏆 T20 World Cup</button>
+        <button class="btn btn-purple btn-sm" onclick="openIntlPressMeet()">🎙️ Press Meet</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px">
+        <button class="btn btn-blue btn-sm" onclick="startIntlTournament('SERIES','T20I')">🏏 T20I Series</button>
+        <button class="btn btn-green btn-sm" onclick="startIntlTournament('SERIES','ODI')">🏆 ODI Series</button>
+        <button class="btn btn-warn btn-sm" onclick="startIntlTournament('SERIES','TEST')">🏛️ TEST Series</button>
+        <button class="btn btn-gold btn-sm" onclick="startIntlTournament('WORLDCUP','T20I')">🌍 World Cup</button>
       </div>
       ${nextFx ? `<button class="btn btn-green" style="width:100%;margin-top:8px" onclick="playNextIntlMatch()">▶ PLAY LIVE: ${nextFx.label} (${nextFx.t1} vs ${nextFx.t2})</button>` : ''}
     </div>
@@ -547,4 +554,50 @@ function renderIntlHub(){
         }).join('')}
       </div>
     </div>`;
+}
+
+function openIntlPressMeet(){
+  const ic = ensureIntlCareerState();
+  const myTeam = ic.teams.find(t => t.id === ic.myTeamId);
+  if (!myTeam) { showToast('Select a National Team first!'); return; }
+  const bench = myTeam.squad.filter(p => !myTeam.xiIds.includes(p.id));
+  const starBench = [...bench].sort((a,b) => b.ovr - a.ovr)[0];
+  const fmt = ic.format || 'T20I';
+  const body = document.getElementById('intlCareerBody');
+  if (!body) return;
+
+  const qText = starBench
+    ? `🎙️ <b>Senior Journalist:</b> "Coach, <b>${starBench.name}</b> (OVR ${starBench.ovr}, ${starBench.role}) has huge match-winning potential — why is he sitting on the bench for this ${fmt} series? Are you dropping him?"`
+    : `🎙️ <b>Senior Journalist:</b> "Coach, how confident are you in ${myTeam.name}'s squad balance for this ${fmt} campaign?"`;
+
+  const box = document.createElement('div');
+  box.id = 'intlPressBox';
+  box.style.cssText = 'background:rgba(124,58,237,0.14);border:1.5px solid #a855f7;border-radius:7px;padding:10px;margin-bottom:8px';
+  box.innerHTML = `
+    <div style="font-size:11px;font-weight:800;color:#c084fc;margin-bottom:5px">🎙️ INTERNATIONAL PRE-MATCH PRESS CONFERENCE (${myTeam.id} • ${fmt})</div>
+    <div style="font-size:12px;margin-bottom:8px">${qText}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+      <button class="btn btn-sm" onclick="answerIntlPress('PITCH','${starBench?starBench.name:''}')">🏟️ Pitch Conditions Demand This XI</button>
+      <button class="btn btn-sm" onclick="answerIntlPress('WORKLOAD','${starBench?starBench.name:''}')">🩹 Managing Workload &amp; Fitness</button>
+      <button class="btn btn-sm" onclick="answerIntlPress('FORM','${starBench?starBench.name:''}')">🔥 Backing Current Hot Form</button>
+      <button class="btn btn-sm btn-gold" onclick="answerIntlPress('NEXT','${starBench?starBench.name:''}')">⭐ He Will Play Next Match</button>
+    </div>`;
+  const existing = document.getElementById('intlPressBox');
+  if (existing) existing.remove();
+  body.prepend(box);
+  sfxPaddle();
+}
+
+function answerIntlPress(choice, playerName){
+  const box = document.getElementById('intlPressBox');
+  if (!box) return;
+  const replies = {
+    PITCH: `✅ <b>Media Reaction:</b> "Fair tactical call by the Coach — matching the XI to local pitch conditions!" (+Team Morale)`,
+    WORKLOAD: `✅ <b>Media Reaction:</b> "Smart long-term management keeping ${playerName || 'key stars'} fresh for the big matches." (+Fitness Focus)`,
+    FORM: `🔥 <b>Media Reaction:</b> "Bold backing of in-form starters — the dressing room will love that loyalty!" (+Confidence)`,
+    NEXT: `⭐ <b>Media Reaction:</b> "Big headline! Fans are already excited to see ${playerName || 'him'} return to the Playing XI!" (+Fan Buzz)`
+  };
+  box.innerHTML = `<div style="font-size:12px;color:#6ee7b7">${replies[choice] || replies.PITCH}</div>`;
+  sfxTrade();
+  showToast('🎙️ Press Conference completed!');
 }

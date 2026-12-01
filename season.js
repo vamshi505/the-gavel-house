@@ -2224,9 +2224,9 @@ function buildLiveBowlingRotation(bowlXI){
   }));
 }
 
-function pickBowlerForOver(bowlers, overNum, lastBowlerId, isSpinTrack){
-  const eligible = bowlers.filter(b => b.id !== lastBowlerId && b.ov < 4);
-  const pool = eligible.length ? eligible : bowlers.filter(b => b.ov < 4);
+function pickBowlerForOver(bowlers, overNum, lastBowlerId, isSpinTrack, maxBowlerOv=4){
+  const eligible = bowlers.filter(b => b.id !== lastBowlerId && b.ov < maxBowlerOv);
+  const pool = eligible.length ? eligible : bowlers.filter(b => b.ov < maxBowlerOv);
   if (!pool.length) return bowlers[0];
   // Phase-aware bowling selection: PP (0-5) pacers, Middle (6-14) spinners, Death (15-19) death pacers!
   const scored = pool.map(b => {
@@ -2286,8 +2286,14 @@ function startLiveMatchSimulation(fx, tossInfo){
 
   const inn1 = initLiveInnings(team1, team2, [...xii1.xi], [...xii2.xi], fx.pitch, null);
 
+  const fmt = fx.format || (isIntl ? 'T20I' : 'T20');
+  const maxOvers = fmt === 'ODI' ? 50 : fmt === 'TEST' ? 45 : 20;
+  const maxBalls = maxOvers * 6;
+  const maxBowlerOv = fmt === 'ODI' ? 10 : fmt === 'TEST' ? 15 : 4;
+
   lmState = {
     fx, tossInfo, team1, team2, xii1, xii2, isIntl,
+    format: fmt, maxOvers, maxBalls, maxBowlerOv,
     venue: fx.pitch,
     innNum: 1,
     inn1,
@@ -2298,14 +2304,17 @@ function startLiveMatchSimulation(fx, tossInfo){
     tactics: { tempo: 'BALANCED', bowlPlan: 'STUMP', field: 'BALANCED' },
     finished: false,
     committed: false,
-    showCard: false
+    activeTab: 'live',
+    cardTab: 1
   };
 
+  const fb = document.getElementById('lmFormatBadge');
+  if (fb) fb.textContent = fmt === 'ODI' ? 'ODI • 50 OV' : fmt === 'TEST' ? 'TEST MATCH' : (isIntl ? 'T20I • 20 OV' : 'IPL T20');
   document.getElementById('lmTitle').textContent = `🏏 ${fx.label.toUpperCase()}: ${team1.id} vs ${team2.id}`;
   document.getElementById('lmSub').textContent = `📍 ${fx.pitch.split(' (')[0]} • 🪙 ${tossInfo.tossWinner} won toss & chose to ${tossInfo.decision} • 💧 ${tossInfo.dew}`;
   document.getElementById('lmModePill').textContent = state.humanTeamId ? `🛡️ ${state.humanTeamId} LIVE` : '🎙️ AUCTIONEER LIVE';
-  document.getElementById('lmLiveCardWrap').style.display = 'none';
   document.getElementById('lmEventFlash').style.display = 'none';
+  lmSwitchTab('live');
   document.getElementById('btnLmBall').disabled = false;
   document.getElementById('btnLmOver').disabled = false;
   document.getElementById('btnLmAuto').disabled = false;
@@ -2452,9 +2461,9 @@ function lmStepSingleBall(silent=false){
       bowler.ov += 1;
       bowler.balls = 0;
       [inn.strikerIdx, inn.nonStrikerIdx] = [inn.nonStrikerIdx, inn.strikerIdx];
-      if (inn.legalBalls < 120 && inn.wkts < 10 && !(inn.target && inn.runs >= inn.target)) {
+      if (inn.legalBalls < (st.maxBalls || 120) && inn.wkts < 10 && !(inn.target && inn.runs >= inn.target)) {
         inn.lastBowlerId = bowler.id;
-        inn.curBowler = pickBowlerForOver(inn.bowlCard, Math.floor(inn.legalBalls / 6), inn.lastBowlerId, isSpin);
+        inn.curBowler = pickBowlerForOver(inn.bowlCard, Math.floor(inn.legalBalls / 6), inn.lastBowlerId, isSpin, st.maxBowlerOv || 4);
         inn.thisOver = [];
       }
     }
@@ -2470,7 +2479,7 @@ function lmStepSingleBall(silent=false){
 
   // Check Innings Completion
   const chased = Boolean(inn.target && inn.runs >= inn.target);
-  if (chased || inn.wkts >= 10 || inn.legalBalls >= 120) {
+  if (chased || inn.wkts >= 10 || inn.legalBalls >= (st.maxBalls || 120)) {
     inn.done = true;
     if (st.innNum === 1) {
       // Start Innings 2 (with smart Impact Player substitution!)
@@ -2516,7 +2525,7 @@ function lmBowlOver(){
   if (!lmState || lmState.finished) return;
   const startInn = lmState.innNum;
   const inn = startInn === 1 ? lmState.inn1 : lmState.inn2;
-  const targetBalls = Math.min(120, (Math.floor(inn.legalBalls / 6) + 1) * 6);
+  const targetBalls = Math.min(lmState.maxBalls || 120, (Math.floor(inn.legalBalls / 6) + 1) * 6);
   let guard = 0;
   while (lmState && !lmState.finished && lmState.innNum === startInn && inn.legalBalls < targetBalls && guard < 15) {
     lmStepSingleBall(false);
@@ -2549,24 +2558,18 @@ function lmSkipToEnd(){
   if (!lmState || lmState.finished) return;
   lmStopAuto();
   let guard = 0;
-  while (!lmState.finished && guard < 400) {
+  while (!lmState.finished && guard < 1200) {
     lmStepSingleBall(true);
     guard++;
   }
   renderLiveMatchUI();
 }
 
-function lmToggleScorecard(){
-  if (!lmState) return;
-  lmState.showCard = !lmState.showCard;
-  const wrap = document.getElementById('lmLiveCardWrap');
-  const btn = document.getElementById('btnLmCardToggle');
-  if (wrap) wrap.style.display = lmState.showCard ? 'block' : 'none';
-  if (btn) btn.textContent = lmState.showCard ? '📋 Hide Scorecard' : '📋 Live Scorecard';
-  renderLiveMatchUI();
-  if (lmState.showCard && wrap) {
-    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
+function lmSwitchTab(tabName){
+  if (lmState) lmState.activeTab = tabName;
+  document.querySelectorAll('#lmTabsBar .lm-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('#liveMatchBackdrop .lm-tab-pane').forEach(p => p.classList.toggle('active', p.id === 'lmPane-' + tabName));
+  if (lmState) renderLiveMatchUI();
 }
 
 function lmSetCardTab(innNum){
@@ -2662,7 +2665,7 @@ function renderLiveMatchUI(){
     document.getElementById('btnLmSkip').disabled = true;
   } else if (st.innNum === 2) {
     const need = Math.max(0, inn.target - inn.runs);
-    const ballsLeft = Math.max(0, 120 - inn.legalBalls);
+    const ballsLeft = Math.max(0, (st.maxBalls || 120) - inn.legalBalls);
     const rrr = ballsLeft > 0 ? ((need / ballsLeft) * 6).toFixed(2) : '0.00';
     document.getElementById('lmTargetEq').textContent = `${inn.batTeamId} need ${need} off ${ballsLeft}b (RRR ${rrr})`;
   } else {
@@ -2697,11 +2700,11 @@ function renderLiveMatchUI(){
       : state.seasonData.matches[state.seasonData.matches.length - 1];
     probBat = (lastRes && lastRes.winner === inn.batTeamId) ? 100 : 0;
   } else if (st.innNum === 1) {
-    const proj = inn.runs + (120 - inn.legalBalls) * 1.45 - inn.wkts * 7;
+    const proj = inn.runs + ((st.maxBalls || 120) - inn.legalBalls) * 1.45 - inn.wkts * 7;
     probBat = Math.min(82, Math.max(22, Math.round(50 + (proj - 172) * 0.7)));
   } else {
     const need = Math.max(0, inn.target - inn.runs);
-    const bl = Math.max(1, 120 - inn.legalBalls);
+    const bl = Math.max(1, (st.maxBalls || 120) - inn.legalBalls);
     const rrr = (need / bl) * 6;
     probBat = Math.min(95, Math.max(5, Math.round(62 - (rrr - 9) * 8 - inn.wkts * 4)));
   }
@@ -2754,8 +2757,9 @@ function renderLiveMatchUI(){
     impBtn.textContent = used ? '⚡ Sub Used' : `⚡ Impact Sub`;
   }
 
-  // Full 2-Innings Live Scorecard if toggled open
-  if (st.showCard) {
+  // Always keep Full 2-Innings Live Scorecard updated
+  const cardWrapEl = document.getElementById('lmLiveCardWrap');
+  if (cardWrapEl) {
     const activeTab = (st.cardTab === 1 || !st.inn2) ? 1 : (st.cardTab === 2 ? 2 : st.innNum);
     const viewInn = activeTab === 1 ? st.inn1 : st.inn2;
     const batted = viewInn.batCard.filter(b => b.batted);
@@ -2766,7 +2770,7 @@ function renderLiveMatchUI(){
         <button class="chip ${activeTab===1?'active':''}" onclick="lmSetCardTab(1)">1st Inn: ${st.inn1.batTeamId} (${st.inn1.runs}/${st.inn1.wkts})</button>
         ${st.inn2 ? `<button class="chip ${activeTab===2?'active':''}" onclick="lmSetCardTab(2)">2nd Inn: ${st.inn2.batTeamId} (${st.inn2.runs}/${st.inn2.wkts})</button>` : ''}
       </div>`;
-    document.getElementById('lmLiveCardWrap').innerHTML = `
+    cardWrapEl.innerHTML = `
       <div class="tbl-wrap" style="background:var(--input-bg);border:1.5px solid var(--gold);border-radius:6px;padding:8px">
         ${tabBtns}
         <table>
@@ -2920,7 +2924,7 @@ function startNextSeasonMiniAuction(){
     if (myT && myT.squad.length) {
       const ranked = myT.squad
         .map(id => state.players[id])
-        .filter(Boolean)
+        .filter(p => p && !p.retired)
         .sort((a, b) => ((s.pStats[b.id]?.impact || 0) * 0.2 + b.ovr * 5) - ((s.pStats[a.id]?.impact || 0) * 0.2 + a.ovr * 5));
       tempGMRetainIds = [];
       let os = 0;
@@ -3016,8 +3020,17 @@ function executeNextSeasonTransition(gmSelectedIds){
   if (!s || !tempNextSeasonCfg) return;
   const { nextSeason, isMega, maxRetain, auctionType } = tempNextSeasonCfg;
 
-  // 1. Dynamic OVR progression based on last season stats
+  // 1. Dynamic OVR progression + Player Aging & Retirement (35-40, Hard Cap 40 — No Extension!)
+  const newlyRetired = [];
+  const retiringSoonList = [];
   state.players.forEach(p => {
+    if (p.retired) { p.status = 'RETIRED'; p.soldTo = null; return; }
+    if (!p.age) {
+      const prof = (typeof getPlayerMarketProfile === 'function') ? getPlayerMarketProfile(p) : { age: 27 };
+      p.age = prof.age;
+    }
+    p.age += 1;
+
     const st = s.pStats[p.id];
     if (st && (st.runs > 0 || st.wkts > 0)) {
       if (st.impact >= 420) p.ovr = Math.min(97, p.ovr + 2);
@@ -3025,7 +3038,37 @@ function executeNextSeasonTransition(gmSelectedIds){
       else if (st.impact < 55 && p.ovr > 72) p.ovr = Math.max(66, p.ovr - 1);
     }
     if (p.status === 'INJURED') { p.injured = false; p.status = 'AVAIL'; }
+
+    // Hard Retirement at Age 40 (NO EXTENSION) + Realistic 35-39 Retirement Curve
+    let mustRetire = false;
+    if (p.age >= 40) {
+      mustRetire = true;
+    } else if (p.age >= 35) {
+      const chances = { 35: 0.12, 36: 0.22, 37: 0.35, 38: 0.55, 39: 0.75 };
+      if (Math.random() < (chances[p.age] || 0.25)) mustRetire = true;
+      else {
+        p.retiringSoon = true;
+        retiringSoonList.push(`${p.name} (${p.age})`);
+      }
+    }
+    if (mustRetire) {
+      p.retired = true;
+      p.retiringSoon = false;
+      p.status = 'RETIRED';
+      p.soldTo = null;
+      p.soldPrice = 0;
+      p.retained = false;
+      newlyRetired.push(`${p.name} (Age ${p.age})`);
+    }
   });
+  if (newlyRetired.length) {
+    const retMsg = `🏁 RETIRED LEGENDS (Age 35–40 Cap): ${newlyRetired.slice(0, 8).join(', ')}${newlyRetired.length > 8 ? ` +${newlyRetired.length - 8} more` : ''}`;
+    pushTicker(retMsg);
+    addReaction(retMsg, '#94a3b8');
+  }
+  if (retiringSoonList.length) {
+    addReaction(`🕰️ <b>GM INTIMATION (Final Seasons):</b> ${retiringSoonList.slice(0, 6).join(', ')} approaching retirement (Age 40 hard cap).`, '#f59e0b');
+  }
 
   // 2. Retain stars per franchise (Mega = 3 stars [18/14/11 Cr], Mini = 5 stars [18/14/11/8/5 Cr])
   const retSlabs = isMega ? [1800, 1400, 1100] : [1800, 1400, 1100, 800, 500];
@@ -3035,11 +3078,11 @@ function executeNextSeasonTransition(gmSelectedIds){
   state.teams.forEach(t => {
     let keep = [];
     if (Array.isArray(gmSelectedIds) && state.humanTeamId === t.id) {
-      keep = gmSelectedIds.slice(0, maxRetain).map(id => state.players[id]).filter(Boolean);
+      keep = gmSelectedIds.slice(0, maxRetain).map(id => state.players[id]).filter(p => p && !p.retired);
     } else {
       const ranked = t.squad
         .map(id => state.players[id])
-        .filter(Boolean)
+        .filter(p => p && !p.retired)
         .sort((a, b) => ((s.pStats[b.id]?.impact || 0) * 0.2 + b.ovr * 5) - ((s.pStats[a.id]?.impact || 0) * 0.2 + a.ovr * 5));
       let osKept = 0;
       for (const p of ranked) {
@@ -3069,7 +3112,7 @@ function executeNextSeasonTransition(gmSelectedIds){
 
   // 3. Release all non-retained players back to AVAIL pool
   state.players.forEach(p => {
-    if (!retainedSet.has(p.id)) {
+    if (!retainedSet.has(p.id) && !p.retired) {
       p.status = 'AVAIL'; p.soldTo = null; p.soldPrice = 0; p.retained = false; p.injured = false;
     }
   });
