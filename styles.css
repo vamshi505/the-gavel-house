@@ -1472,3 +1472,67 @@
   color: #e2e8f0 !important;
   border: 1.5px solid #94a3b8 !important;
 }
+
+/* ============================================================================
+   V66: PHASE 1 — STYLIZED 3D CRICKET MATCH CENTER STYLES
+   ============================================================================ */
+.c3d-stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  background: #060b18;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+}
+@media (max-width: 600px) {
+  .c3d-stage-wrap { height: 290px; }
+}
+.c3d-scorebug {
+  position: absolute;
+  top: 8px; left: 8px; right: 8px;
+  z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  padding: 6px 10px;
+  background: rgba(6, 10, 20, 0.88);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  border-left: 4px solid var(--gold);
+  border-radius: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #f1f5f9;
+}
+.c3d-meter-track {
+  position: relative;
+  height: 18px;
+  background: linear-gradient(90deg, #e11d48 0%, #f59e0b 32%, #10b981 42%, #10b981 58%, #f59e0b 68%, #e11d48 100%);
+  border: 1.5px solid var(--card-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.c3d-meter-needle {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 5px;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff;
+  transform: translateX(-50%);
+}
+.c3d-pitch-pad {
+  position: relative;
+  height: 76px;
+  background: linear-gradient(180deg, #9db878 0%, #d6b888 55%, #b88b55 100%);
+  border: 1.5px solid var(--gold);
+  border-radius: 4px;
+  cursor: crosshair;
+}
+.c3d-pitch-marker {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #ffffff;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}

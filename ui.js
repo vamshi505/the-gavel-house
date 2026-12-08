@@ -435,6 +435,7 @@ function switchView(v){
   if (v==='squads') switchSquadTab(activeSquadSub || 'rosters');
   if (v==='season') switchSeasonTab(activeSeasonSub || 'matchsim');
   if (v==='friends') renderFriendsHub();
+  if (v==='match3d' && typeof init3DMatchCenterUI === 'function') setTimeout(init3DMatchCenterUI, 60);
 }
 
 function openMatchScorecard(matchIdx){
