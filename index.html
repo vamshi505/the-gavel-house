@@ -12,7 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=68" />
+<link rel="stylesheet" href="styles.css?v=69" />
 </head>
 <body class="theme-hud">
 <canvas id="confettiCanvas" style="position:fixed;inset:0;pointer-events:none;z-index:85"></canvas>
@@ -34,7 +34,7 @@
       <div class="brand">
         <div class="crest">IPL</div>
         <div class="brand-text">
-          <h1>The Gavel House <span style="font-size:10px;color:#38bdf8;font-style:normal;vertical-align:middle">v68</span></h1>
+          <h1>The Gavel House <span style="font-size:10px;color:#38bdf8;font-style:normal;vertical-align:middle">v69</span></h1>
           <p id="hdrSub">520 Players • ₹120 Cr • ₹25 Cr Cap</p>
         </div>
       </div>
@@ -668,8 +668,8 @@
           <button class="btn btn-green" id="btnSimRest" onclick="simulateRestOfSeason()">🏁 Finish Cup</button>
         </div>
         <div class="btn-row" style="margin-top:6px">
-          <button class="btn btn-purple btn-sm" onclick="const fx=getUpcomingFixtureInfo();if(fx)launch25DSeasonFixture(fx.t1Id,fx.t2Id,'T20',fx.label,true)">📺 Play 2.5D Broadcast (IPL T20)</button>
-          <button class="btn btn-blue btn-sm" onclick="const fx=getUpcomingFixtureInfo();if(fx){launch25DSeasonFixture(fx.t1Id,fx.t2Id,'T20',fx.label,true);setTimeout(m25SimCrunchTime,180);}">🔥 Crunch Time (Last 5 Ov)</button>
+          <button class="btn btn-purple btn-sm" onclick="const fx=getUpcomingFixtureInfo();if(fx)launchSeasonFixtureInProEngine(fx.t1Id,fx.t2Id,'T20',fx.label,true,state.seasonData?.nextIndex)">📺 Play Broadcast Match (IPL T20)</button>
+          <button class="btn btn-blue btn-sm" onclick="const fx=getUpcomingFixtureInfo();if(fx){launchSeasonFixtureInProEngine(fx.t1Id,fx.t2Id,'T20',fx.label,true,state.seasonData?.nextIndex);setTimeout(pmSimCrunchTime,200);}">🔥 Crunch Time (Last 4 Ov)</button>
         </div>
         <div class="btn-row-3" style="margin-top:6px">
           <button class="btn btn-sm" id="btnSim5" onclick="simulateBatchMatches(5)">⏩ Sim 5</button>
@@ -847,128 +847,189 @@
 </div>
 
 
-  <!-- VIEW 7: MATCH CENTER (IPL T20, ODI & 5-DAY TEST EXHIBITION / PRACTICE) -->
+  <!-- VIEW 7: MATCH CENTER (EXHIBITION / PRACTICE — IPL & 12 ICC NATIONS) -->
   <section id="view-matchcenter" class="view">
     <div class="panel" style="border-color:var(--gold)">
       <div class="sec-bar" style="margin-top:0">
-        <div class="sec-title">🏟️ 2.5D TV BROADCAST MATCH CENTER</div>
-        <span class="pill pill-live">60FPS CANVAS • ZERO ADS</span>
+        <div class="sec-title">🏟️ MATCH CENTER (T20 • ODI • TEST)</div>
+        <span class="pill pill-live">PRO TACTICAL ENGINE</span>
       </div>
       <p style="font-size:12px;color:var(--muted);margin-bottom:10px">
-        Pick any two <b>IPL Franchises</b> or <b>ICC Full Member Nations</b>, choose <b>IPL T20</b>, <b>ODI (50 Ov)</b>, or <b>Test Match (5-Day Whites)</b>, and play in full-screen Star Sports / Cricinfo broadcast view!
+        Launch a full broadcast match across all <b>10 IPL Franchises</b> or <b>12 ICC Full Member Nations</b> in <b>IPL T20</b>, <b>ODI (50 Ov)</b>, or <b>Test Match (Whites)</b>.
       </p>
-
       <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:8px">
         <div>
-          <div style="font-size:10px;font-weight:800;color:var(--gold);margin-bottom:3px">TEAM A (BATS 1ST)</div>
-          <select id="mcTeam1Sel" class="input-box"></select>
+          <div style="font-size:10px;font-weight:800;color:var(--gold);margin-bottom:3px">TEAM A</div>
+          <select id="pmTeam1Sel" class="input-box"></select>
         </div>
         <span style="font-weight:800;color:var(--gold);padding-top:14px">VS</span>
         <div>
-          <div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:3px">TEAM B (BOWLS 1ST)</div>
-          <select id="mcTeam2Sel" class="input-box"></select>
+          <div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:3px">TEAM B</div>
+          <select id="pmTeam2Sel" class="input-box"></select>
         </div>
       </div>
-
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
         <div>
           <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:3px">FORMAT</div>
-          <select id="mcFormatSel" class="input-box">
+          <select id="pmFormatSel" class="input-box">
             <option value="T20" selected>IPL T20 (20 Ov)</option>
             <option value="ODI">ODI (50 Ov)</option>
             <option value="TEST">Test Match (Whites)</option>
           </select>
         </div>
         <div>
-          <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:3px">PITCH TYPE</div>
-          <select id="mcPitchSel" class="input-box">
+          <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:3px">PITCH SURFACE</div>
+          <select id="pmPitchSel" class="input-box">
             <option value="FLAT">Flat Highway</option>
-            <option value="GREEN">Green Top (Swing)</option>
-            <option value="DRY">Dry Turner (Spin)</option>
+            <option value="GREEN">Green Seamer</option>
+            <option value="DRY">Dry Rank Turner</option>
+            <option value="STICKY">Two-Paced Sticky</option>
           </select>
         </div>
         <div>
-          <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:3px">CONTROL MODE</div>
-          <select id="mcRoleSel" class="input-box">
-            <option value="BOTH">Bat 1st &amp; Bowl 2nd</option>
-            <option value="BAT">Bat Only</option>
-            <option value="BOWL">Bowl Only</option>
-          </select>
+          <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:3px">CONDITIONS</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+            <select id="pmOvercastSel" class="input-box" style="padding:8px 5px;font-size:10.5px">
+              <option value="NO">Clear Sky</option>
+              <option value="YES">☁️ Overcast</option>
+            </select>
+            <select id="pmDewSel" class="input-box" style="padding:8px 5px;font-size:10.5px">
+              <option value="Moderate Night Dew">💧 Dew</option>
+              <option value="Heavy Evening Dew">💦 Heavy Dew</option>
+              <option value="None">Dry</option>
+            </select>
+          </div>
         </div>
       </div>
-
-      <button class="btn btn-gold" style="width:100%;padding:14px;font-size:15px;letter-spacing:0.8px" onclick="start25DMatch()">📺 LAUNCH 2.5D BROADCAST MATCH</button>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn btn-blue" onclick="openPreMatchSetupModal(document.getElementById('pmTeam1Sel').value, document.getElementById('pmTeam2Sel').value, document.getElementById('pmFormatSel').value)">🪙 Toss &amp; Conditions Setup</button>
+        <button class="btn btn-gold" onclick="startProMatchFromSetup()">⚡ Quick Start Match</button>
+      </div>
     </div>
   </section>
 
-<!-- FULL-SCREEN 3-ZONE 2.5D TV BROADCAST CRICKET ARENA -->
-<div class="m25-fullscreen-overlay" id="m25ArenaFullscreen">
-  <!-- ZONE 1: TOP BROADCAST SCOREBUG BAR -->
-  <div class="m25-scorebug">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span class="m25-team-badge" id="m25TeamBadge" style="background:#FF6500;color:#fff">SRH</span>
-      <span id="m25ScoreText" style="font-size:16px;font-weight:800;color:#facc15">0/0 (0.0/20 ov)</span>
-      <span id="m25RateText" style="color:#34d399;font-weight:700">CRR 0.00</span>
-      <span class="pill pill-live" id="m25FormatPill">IPL T20</span>
+<!-- PRE-MATCH TOSS, PITCH & CONDITIONS MODAL -->
+<div class="backdrop" id="pmSetupModal" style="z-index:96" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="drawer" style="max-width:560px">
+    <div class="drawer-head">
+      <div class="sec-title">🪙 PRE-MATCH TOSS, PITCH &amp; CONDITIONS</div>
+      <button class="icon-btn" onclick="document.getElementById('pmSetupModal').classList.remove('open')">✕</button>
     </div>
-
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px">
-      <span id="m25BattersLine">🏏 Striker* 0(0) | Non-Striker 0(0)</span>
-      <span id="m25BowlerLine" style="color:#38bdf8">🎯 Bowler 0.0-0-0-0</span>
+    <div class="msg" id="pmSetupTossResult" style="border-left-color:var(--gold)">🪙 Coin toss ready.</div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-sm btn-gold" onclick="pmRollToss(false)">🪙 Flip Coin</button>
+      <button class="btn btn-sm" onclick="pmToggleBatFirst()">🔄 Switch Bat / Bowl 1st</button>
     </div>
+    <button class="btn btn-green" style="width:100%;padding:12px" onclick="startProMatchFromSetup()">🏏 Enter Broadcast Arena</button>
+  </div>
+</div>
 
+<!-- FULL-SCREEN PRO BROADCAST CRICKET MATCH ARENA -->
+<div class="pm-arena-overlay" id="pmArenaOverlay">
+  <!-- Top Scorebug Bar -->
+  <div class="pm-scorebug">
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+      <span class="pm-team-badge" id="pmHudBadge" style="background:#FF6500;color:#fff">SRH</span>
+      <span id="pmHudScore" style="font-size:15px;font-weight:800;color:#facc15">0/0 (0.0/20 ov)</span>
+      <span class="pill pill-live" id="pmGmLockPill" style="display:none">🛡️ GM</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:10.5px">
+      <span id="pmHudBatters">🏏 Striker* 0(0) | Non-Striker 0(0)</span>
+      <span id="pmHudBowler" style="color:#38bdf8">🎯 Bowler 0.0-0-0-0</span>
+    </div>
     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-      <select id="m25FieldSel" class="input-box" style="width:auto;padding:4px 7px;font-size:10px" onchange="m25SetFieldPreset(this.value)">
-        <option value="ATTACKING">⚔️ Attacking</option>
-        <option value="BALANCED" selected>⚖️ Balanced</option>
-        <option value="DEATH">🛡️ Death</option>
+      <select class="input-box" style="width:auto;padding:3px 6px;font-size:10px" onchange="pmSetFieldPreset(this.value)">
+        <option value="BALANCED" selected>⚖️ Balanced Ring</option>
+        <option value="PP_ATTACK">⚔️ Powerplay Attack</option>
+        <option value="SPIN_TRAP">🌀 Spin Trap</option>
+        <option value="DEATH_UMBRELLA">🛡️ Death Umbrella</option>
       </select>
-      <button class="btn btn-sm btn-gold" style="padding:4px 8px;font-size:10px" onclick="m25UseImpactPlayer()">⚡ Impact Sub</button>
-      <button class="btn btn-sm btn-purple" style="padding:4px 8px;font-size:10px" id="btnM25Drs" onclick="m25OpenDRSModal()" disabled>📺 DRS</button>
-      <button class="btn btn-sm btn-red" style="padding:4px 9px;font-size:10px" onclick="exit25DArenaFullscreen()">✕ Exit / Save</button>
+      <button class="btn btn-sm btn-gold" style="padding:3px 7px;font-size:10px" onclick="pmUseImpact()">⚡ Impact Sub</button>
+      <button class="btn btn-sm btn-purple" style="padding:3px 7px;font-size:10px" id="btnPmDrs" onclick="pmOpenDRS()" disabled>📺 DRS</button>
+      <button class="btn btn-sm btn-red" style="padding:3px 8px;font-size:10px" onclick="exitProArenaOverlay()">✕ Exit / Save</button>
     </div>
   </div>
 
-  <!-- ZONE 2 & ZONE 3: CENTER 2.5D STADIUM CANVAS + RIGHT TELEMETRY PANEL -->
-  <div class="m25-arena-main">
-    <div class="m25-stadium-box">
-      <div class="m25-flash-banner" id="m25FlashBanner">🏟️ Broadcast Live!</div>
-      <canvas id="m25StadiumCanvas"></canvas>
+  <!-- Sub-Bar: Control Switcher + 4 Telemetry Tabs -->
+  <div class="pm-subbar">
+    <div class="filter-bar" id="pmCtrlModePills" style="margin:0">
+      <button class="chip active" data-cm="BAT" onclick="pmSetControlMode('BAT')">🏏 Control Batting</button>
+      <button class="chip" data-cm="BOWL" onclick="pmSetControlMode('BOWL')">🎯 Control Bowling</button>
     </div>
-
-    <div class="m25-telemetry-col">
-      <div class="m25-tele-card">
-        <div class="m25-tele-title">📍 PITCH MAP &amp; WEAR</div>
-        <div class="m25-tele-canvas-wrap"><canvas id="m25PitchMapCanvas"></canvas></div>
-      </div>
-      <div class="m25-tele-card">
-        <div class="m25-tele-title">🎡 LIVE WAGON WHEEL</div>
-        <div class="m25-tele-canvas-wrap"><canvas id="m25WagonCanvas"></canvas></div>
-      </div>
+    <div class="filter-bar" id="pmTabsBar" style="margin:0">
+      <button class="lm-tab-btn active" data-tab="radar" onclick="pmSwitchTab('radar')">📡 Radar &amp; Pitch</button>
+      <button class="lm-tab-btn" data-tab="scorecard" onclick="pmSwitchTab('scorecard')">📋 Scorecard</button>
+      <button class="lm-tab-btn" data-tab="charts" onclick="pmSwitchTab('charts')">📈 Charts</button>
+      <button class="lm-tab-btn" data-tab="intel" onclick="pmSwitchTab('intel')">🧠 Intel</button>
     </div>
   </div>
 
-  <!-- BOTTOM GLASSMORPHISM INTERACTIVE CONTROL DOCK -->
-  <div class="m25-control-dock">
-    <div id="m25DockControls"></div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
-      <button class="btn btn-sm" style="padding:5px;font-size:10px" onclick="m25SimBall()">⏩ Sim Ball</button>
-      <button class="btn btn-sm btn-blue" style="padding:5px;font-size:10px" onclick="m25SimOver()">⏭️ Sim Over</button>
-      <button class="btn btn-sm btn-warn" style="padding:5px;font-size:10px" onclick="m25SimCrunchTime()">🔥 Crunch Time</button>
-      <button class="btn btn-sm btn-purple" style="padding:5px;font-size:10px" onclick="m25SimInnings()">🏁 Sim Innings</button>
+  <!-- Tabbed Telemetry Body -->
+  <div class="pm-body-wrap">
+    <!-- TAB 1: LIVE RADAR & PITCH MAP -->
+    <div class="pm-tab-pane active" id="pmPane-radar">
+      <div class="pm-radar-grid">
+        <div class="pm-canvas-card" title="Click any fielder dot to shift between catching ring & boundary">
+          <canvas id="pmRadarCanvas" onclick="pmOnRadarClick(event)"></canvas>
+        </div>
+        <div class="pm-canvas-card" title="Click on the pitch to set length & line target">
+          <canvas id="pmPitchCanvas" onclick="pmOnPitchClick(event)"></canvas>
+        </div>
+      </div>
+      <div class="pm-comm-strip" id="pmCommFeed"></div>
+    </div>
+
+    <!-- TAB 2: FULL SCORECARD -->
+    <div class="pm-tab-pane" id="pmPane-scorecard">
+      <div class="panel" id="pmScorecardBody" style="margin:0"></div>
+    </div>
+
+    <!-- TAB 3: CHARTS (MANHATTAN, WORM & WAGON WHEEL) -->
+    <div class="pm-tab-pane" id="pmPane-charts">
+      <div class="pm-charts-grid">
+        <div class="pm-canvas-card" style="padding:6px">
+          <div class="m25-lbl">📊 MANHATTAN (OVER RUNS)</div>
+          <canvas id="pmManhattanCanvas"></canvas>
+        </div>
+        <div class="pm-canvas-card" style="padding:6px">
+          <div class="m25-lbl">📈 RUN WORM (INN 1 VS INN 2)</div>
+          <canvas id="pmWormCanvas"></canvas>
+        </div>
+        <div class="pm-canvas-card" style="padding:6px">
+          <div class="m25-lbl">🎡 WAGON WHEEL (360°)</div>
+          <canvas id="pmWagonCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: MATCHUP & PITCH INTEL -->
+    <div class="pm-tab-pane" id="pmPane-intel">
+      <div id="pmIntelBody"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Interactive Control Dock + Smart Sim Strip -->
+  <div class="pm-dock">
+    <div id="pmDockControls"></div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
+      <button class="btn btn-sm" style="padding:5px 4px;font-size:9.5px" onclick="pmSimBall()">⏩ Sim Ball</button>
+      <button class="btn btn-sm btn-blue" style="padding:5px 4px;font-size:9.5px" onclick="pmSimOver()">⏭️ Sim Over</button>
+      <button class="btn btn-sm" style="padding:5px 4px;font-size:9.5px" onclick="pmSimSpell()">🎯 Sim Spell (3 Ov)</button>
+      <button class="btn btn-sm btn-warn" style="padding:5px 4px;font-size:9.5px" onclick="pmSimCrunchTime()">🔥 Crunch (Last 4 Ov)</button>
+      <button class="btn btn-sm btn-purple" style="padding:5px 4px;font-size:9.5px" onclick="pmSimInnings()">🏁 Sim Innings</button>
     </div>
   </div>
 </div>
 
-<!-- HAWKEYE-STYLE BALL-TRACKING DRS MODAL -->
-<div class="backdrop" id="m25DrsModal" style="z-index:98" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="drawer" style="max-width:520px">
+<!-- HAWKEYE DRS MODAL -->
+<div class="backdrop" id="pmDrsModal" style="z-index:99" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="drawer" style="max-width:500px">
     <div class="drawer-head">
-      <div class="sec-title">📺 HAWKEYE BALL-TRACKING DRS</div>
-      <button class="icon-btn" onclick="document.getElementById('m25DrsModal').classList.remove('open')">✕</button>
+      <div class="sec-title">📺 HAWKEYE DRS BALL-TRACKING</div>
+      <button class="icon-btn" onclick="document.getElementById('pmDrsModal').classList.remove('open')">✕</button>
     </div>
-    <div id="m25DrsBody"></div>
-    <button class="btn btn-gold" onclick="document.getElementById('m25DrsModal').classList.remove('open')">Continue Match</button>
+    <div id="pmDrsBody"></div>
+    <button class="btn btn-gold" onclick="document.getElementById('pmDrsModal').classList.remove('open')">Resume Match</button>
   </div>
 </div>
 
@@ -1596,15 +1657,15 @@
 <div class="toast" id="toast"></div>
 
 
-<script src="players.js?v=68"></script>
-<script src="state.js?v=68"></script>
-<script src="offline-engine.js?v=68"></script>
-<script src="ai-engine.js?v=68"></script>
-<script src="multiplayer.js?v=68"></script>
-<script src="season.js?v=68"></script>
-<script src="international.js?v=68"></script>
-<script src="board-and-youth.js?v=68"></script>
-<script src="match25d.js?v=68"></script>
-<script src="ui.js?v=68"></script>
+<script src="players.js?v=69"></script>
+<script src="state.js?v=69"></script>
+<script src="offline-engine.js?v=69"></script>
+<script src="ai-engine.js?v=69"></script>
+<script src="multiplayer.js?v=69"></script>
+<script src="season.js?v=69"></script>
+<script src="international.js?v=69"></script>
+<script src="board-and-youth.js?v=69"></script>
+<script src="pro-match-engine.js?v=69"></script>
+<script src="ui.js?v=69"></script>
 </body>
 </html>
