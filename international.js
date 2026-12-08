@@ -213,6 +213,48 @@ const INTL_TEAMS_DATA = [
       ['Naveen Ul Haq','BW',85,72,8.35,'Death Pace','R','RAF'],
       ['AM Ghazanfar','BW',85,74,6.95,'Mystery Spin','R','Off']
     ]
+  },
+  {
+    id:'IRE', name:'Ireland', rank:11, rating:204, color:'#169B62', accent:'#FF883E', text:'#ffffff',
+    home:'Malahide Dublin (Seam & swing early, true carry)',
+    players:[
+      ['Paul Stirling','B',84,142,null,'PP Opener','R','Off',true],
+      ['Lorcan Tucker','WK',84,138,null,'WK Middle','R','—'],
+      ['Harry Tector','B',86,136,null,'Middle Enforcer','R','Off'],
+      ['Andrew Balbirnie','B',82,128,null,'Top Anchor','R','—'],
+      ['Ross Adair','B',81,148,null,'PP Opener','R','—'],
+      ['Curtis Campher','AR',84,134,8.25,'Pace AR','R','RAF'],
+      ['George Dockrell','AR',82,138,7.60,'Spin AR','R','SLA'],
+      ['Gareth Delany','AR',81,140,7.85,'Spin AR','R','Leg'],
+      ['Mark Adair','BW',87,124,7.95,'PP Swing Pace','R','RAF'],
+      ['Josh Little','BW',86,74,8.20,'Death Pace','R','LAF'],
+      ['Barry McCarthy','BW',82,82,8.45,'Express Pace','R','RAF'],
+      ['Craig Young','BW',81,70,8.35,'PP Swing Pace','R','RAF'],
+      ['Benjamin White','BW',80,68,7.75,'Middle Spin','R','Leg'],
+      ['Matthew Humphreys','BW',79,72,7.65,'Middle Spin','L','SLA'],
+      ['Neil Rock','WK',78,136,null,'WK Finisher','L','—']
+    ]
+  },
+  {
+    id:'ZIM', name:'Zimbabwe', rank:12, rating:198, color:'#D40000', accent:'#FFD200', text:'#ffffff',
+    home:'Harare Sports Club (Good pace & bounce, turn later)',
+    players:[
+      ['Sikandar Raza','AR',89,146,7.35,'Finisher AR','R','Off',true],
+      ['Brian Bennett','AR',83,144,7.90,'PP Opener','R','Off'],
+      ['Tadiwanashe Marumani','WK',80,140,null,'WK Opener','L','—'],
+      ['Sean Williams','AR',85,134,7.40,'Top Anchor','L','SLA'],
+      ['Craig Ervine','B',82,126,null,'Middle Enforcer','L','—'],
+      ['Ryan Burl','AR',82,142,7.80,'Finisher AR','L','Leg'],
+      ['Clive Madande','WK',79,132,null,'WK Middle','R','—'],
+      ['Wessly Madhevere','AR',80,132,8.10,'Spin AR','R','Off'],
+      ['Blessing Muzarabani','BW',88,72,7.75,'Express Pace','R','RAF'],
+      ['Richard Ngarava','BW',86,70,7.85,'PP Swing Pace','L','LAF'],
+      ['Tendai Chatara','BW',81,74,8.20,'PP Swing Pace','R','RAF'],
+      ['Wellington Masakadza','BW',81,82,7.45,'Middle Spin','L','SLA'],
+      ['Trevor Gwandu','BW',79,70,8.35,'Death Pace','R','RAF'],
+      ['Luke Jongwe','AR',80,130,8.55,'Pace AR','R','RAF'],
+      ['Dion Myers','B',79,134,null,'Middle Enforcer','R','—']
+    ]
   }
 ];
 

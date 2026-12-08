@@ -1474,34 +1474,160 @@
 }
 
 /* ============================================================================
-   V66: PHASE 1 — STYLIZED 3D CRICKET MATCH CENTER STYLES
+   V68: 2.5D TV BROADCAST CRICKET ARENA (STAR SPORTS / CRICINFO 3-ZONE LAYOUT)
    ============================================================================ */
-.c3d-stage-wrap {
+.m25-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: #04070f;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.m25-fullscreen-overlay.open {
+  display: flex;
+}
+.m25-scorebug {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 12px;
+  background: linear-gradient(90deg, #070d1e 0%, #0f172a 50%, #070d1e 100%);
+  border-bottom: 2px solid var(--gold);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: #f1f5f9;
+  flex-shrink: 0;
+}
+.m25-team-badge {
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+}
+.m25-arena-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 235px;
+  gap: 8px;
+  padding: 8px;
+  overflow: hidden;
+}
+@media (max-width: 820px) {
+  .m25-arena-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 122px;
+  }
+}
+.m25-stadium-box {
   position: relative;
   width: 100%;
-  height: 390px;
-  background: #060b18;
-  border: 2px solid var(--gold);
+  height: 100%;
+  min-height: 200px;
+  border: 2px solid rgba(56, 189, 248, 0.45);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+  background: #060b18;
 }
-@media (max-width: 600px) {
-  .c3d-stage-wrap { height: 290px; }
+.m25-stadium-box canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.c3d-scorebug {
+.m25-flash-banner {
   position: absolute;
-  top: 8px; left: 8px; right: 8px;
-  z-index: 5;
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-  padding: 6px 10px;
-  background: rgba(6, 10, 20, 0.88);
-  border: 1.5px solid rgba(56, 189, 248, 0.55);
-  border-left: 4px solid var(--gold);
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 5px 14px;
   border-radius: 4px;
+  background: rgba(6, 11, 24, 0.90);
+  border: 1.5px solid #38bdf8;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e0f2fe;
+  white-space: nowrap;
+  max-width: 94%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m25-telemetry-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+@media (max-width: 820px) {
+  .m25-telemetry-col {
+    flex-direction: row;
+  }
+}
+.m25-tele-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 18, 34, 0.94);
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  border-radius: 7px;
+  padding: 6px;
+  min-height: 0;
+}
+.m25-tele-title {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
-  color: #f1f5f9;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 4px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+.m25-tele-canvas-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 80px;
+}
+.m25-tele-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+.m25-control-dock {
+  flex-shrink: 0;
+  padding: 8px 12px 10px;
+  background: rgba(10, 16, 30, 0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1.5px solid rgba(250, 204, 21, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m25-dock-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 760px) {
+  .m25-dock-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.m25-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  color: #94a3b8;
+  margin-bottom: 3px;
+  letter-spacing: 0.5px;
 }
 .c3d-meter-track {
   position: relative;
@@ -1518,117 +1644,4 @@
   background: #ffffff;
   box-shadow: 0 0 8px #ffffff;
   transform: translateX(-50%);
-}
-.c3d-pitch-pad {
-  position: relative;
-  height: 76px;
-  background: linear-gradient(180deg, #9db878 0%, #d6b888 55%, #b88b55 100%);
-  border: 1.5px solid var(--gold);
-  border-radius: 4px;
-  cursor: crosshair;
-}
-.c3d-pitch-marker {
-  position: absolute;
-  width: 12px; height: 12px;
-  border-radius: 50%;
-  background: #ef4444;
-  border: 2px solid #ffffff;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-/* ============================================================================
-   V67: FULL-SCREEN 3D MATCH ARENA & OVERLAID BROADCAST HUD CONTROLS
-   ============================================================================ */
-.c3d-fullscreen-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 92;
-  background: #060b18;
-  display: none;
-  flex-direction: column;
-  overflow: hidden;
-}
-.c3d-fullscreen-overlay.open {
-  display: flex;
-}
-.c3d-fs-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-.c3d-fs-canvas canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-.c3d-hud-top {
-  position: relative;
-  z-index: 5;
-  padding: 8px 10px;
-  background: linear-gradient(180deg, rgba(4, 8, 18, 0.94) 0%, rgba(4, 8, 18, 0.72) 85%, transparent 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.c3d-hud-top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.c3d-hud-scorecard-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-  background: rgba(11, 18, 34, 0.88);
-  border: 1.5px solid rgba(56, 189, 248, 0.45);
-  border-left: 4px solid var(--gold);
-  border-radius: 5px;
-  padding: 6px 10px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 11.5px;
-  color: #f1f5f9;
-}
-.c3d-event-banner {
-  text-align: center;
-  padding: 5px 10px;
-  border-radius: 4px;
-  background: rgba(6, 11, 24, 0.85);
-  border: 1.5px solid #38bdf8;
-  font-family: 'Chakra Petch', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: #e0f2fe;
-}
-.c3d-bdot {
-  display: inline-grid;
-  place-items: center;
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10.5px;
-  font-weight: 800;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  color: #94a3b8;
-}
-.c3d-bdot.b6 { background: #facc15; color: #060a14; border-color: #fef08a; }
-.c3d-bdot.b4 { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
-.c3d-bdot.bw { background: #e11d48; color: #ffffff; border-color: #fda4af; }
-.c3d-bdot.br { background: #10b981; color: #041b11; border-color: #6ee7b7; }
-.c3d-hud-bottom {
-  position: relative;
-  z-index: 5;
-  margin-top: auto;
-  padding: 10px;
-  background: linear-gradient(0deg, rgba(4, 8, 18, 0.96) 0%, rgba(4, 8, 18, 0.84) 85%, transparent 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }

@@ -370,7 +370,7 @@ function populateSelectors(){
   const selH = document.getElementById('humanTeamSelect');
   selH.innerHTML = `<option value="">Auctioneer Only (All 10 AI Bots)</option>` +
     TEAMS_META.map(t=>`<option value="${t.id}" ${state.humanTeamId===t.id?'selected':''}>Play as ${t.id} — ${t.name}</option>`).join('');
-  if (typeof populate3DTeamSelectors === 'function') populate3DTeamSelectors();
+  if (typeof populateMatchCenterTeams === 'function') populateMatchCenterTeams();
   const hA = document.getElementById('h2hTeamA'), hB = document.getElementById('h2hTeamB');
   if (!hA.options.length) {
     TEAMS_META.forEach((t,i) => {
@@ -436,7 +436,7 @@ function switchView(v){
   if (v==='squads') switchSquadTab(activeSquadSub || 'rosters');
   if (v==='season') switchSeasonTab(activeSeasonSub || 'matchsim');
   if (v==='friends') renderFriendsHub();
-  if (v==='match3d' && typeof init3DMatchCenterUI === 'function') setTimeout(init3DMatchCenterUI, 60);
+  if (v==='matchcenter' && typeof populateMatchCenterTeams === 'function') populateMatchCenterTeams();
 }
 
 function openMatchScorecard(matchIdx){
