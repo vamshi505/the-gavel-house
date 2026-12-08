@@ -752,7 +752,7 @@ function renderScheduleDrawer(){
           <div class="p-name">M${idx+1} <small style="color:var(--muted)">(R${roundNum})</small>: <span style="color:${hObj?.color||'var(--text)'}">${h}</span> vs <span style="color:${aObj?.color||'var(--text)'}">${a}</span></div>
           <div class="p-sub">${isDone && mRes ? `✅ ${mRes.winner} won (${mRes.margin})` : isNext ? `🔥 UPCOMING NEXT • 📍 ${hObj?.home.split(' (')[0]}` : `📍 ${hObj?.home.split(' (')[0]}`}</div>
         </div>
-        <div style="display:flex;gap:4px;align-items:center">${!isDone ? `<button class="btn btn-purple btn-sm" style="padding:3px 7px;font-size:9.5px" onclick="event.stopPropagation();closeDrawers();launch3DSeasonFixture('${h}','${a}',5,'Match ${idx+1} (3D)',true)">🏟️ 3D</button>` : ''}<span class="pill ${isDone?'pill-live':isNext?'pill-warn':''}" style="font-size:9.5px">${isDone?'DONE':isNext?'NEXT':'SCHED'}</span></div>
+        <div style="display:flex;gap:5px;align-items:center">${!isDone ? `<button class="btn btn-gold btn-sm" style="padding:4px 9px;font-size:10px" onclick="event.stopPropagation();closeDrawers();launch3DSeasonFixture('${h}','${a}',5,'Match ${idx+1}: ${h} vs ${a}',true,${idx})">🏟️ LIVE / PLAY</button>` : ''}<span class="pill ${isDone?'pill-live':isNext?'pill-warn':''}" style="font-size:9.5px">${isDone?'DONE':isNext?'NEXT':'SCHED'}</span></div>
       </div>`;
   });
   wrap.innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--muted)">No fixtures found.</div>';
@@ -1407,7 +1407,7 @@ async function confirmAndStartPreMatch(){
   const involvesMyTeam = isGM && (fx.t1Id === state.humanTeamId || fx.t2Id === state.humanTeamId);
 
   if (!isGM || involvesMyTeam) {
-    startLiveMatchSimulation(fx, tossInfo);
+    launch3DSeasonFixture(fx.t1Id, fx.t2Id, 5, fx.label, true, state.seasonData?.nextIndex ?? null, tossInfo);
     return;
   }
 

@@ -1536,3 +1536,99 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
+
+/* ============================================================================
+   V67: FULL-SCREEN 3D MATCH ARENA & OVERLAID BROADCAST HUD CONTROLS
+   ============================================================================ */
+.c3d-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  background: #060b18;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.c3d-fullscreen-overlay.open {
+  display: flex;
+}
+.c3d-fs-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.c3d-fs-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.c3d-hud-top {
+  position: relative;
+  z-index: 5;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, rgba(4, 8, 18, 0.94) 0%, rgba(4, 8, 18, 0.72) 85%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.c3d-hud-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.c3d-hud-scorecard-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: rgba(11, 18, 34, 0.88);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  border-left: 4px solid var(--gold);
+  border-radius: 5px;
+  padding: 6px 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: #f1f5f9;
+}
+.c3d-event-banner {
+  text-align: center;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: rgba(6, 11, 24, 0.85);
+  border: 1.5px solid #38bdf8;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e0f2fe;
+}
+.c3d-bdot {
+  display: inline-grid;
+  place-items: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #94a3b8;
+}
+.c3d-bdot.b6 { background: #facc15; color: #060a14; border-color: #fef08a; }
+.c3d-bdot.b4 { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
+.c3d-bdot.bw { background: #e11d48; color: #ffffff; border-color: #fda4af; }
+.c3d-bdot.br { background: #10b981; color: #041b11; border-color: #6ee7b7; }
+.c3d-hud-bottom {
+  position: relative;
+  z-index: 5;
+  margin-top: auto;
+  padding: 10px;
+  background: linear-gradient(0deg, rgba(4, 8, 18, 0.96) 0%, rgba(4, 8, 18, 0.84) 85%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
