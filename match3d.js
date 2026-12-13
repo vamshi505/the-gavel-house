@@ -40,6 +40,12 @@ let camMode = 0; // 0: Broadcast Behind-Bowler, 1: High Tactical, 2: Side Angle
 let animData = null;
 let initialized = false;
 
+function getAppState() {
+  if (typeof state !== 'undefined' && state) return state;
+  if (getAppState()) return getAppState();
+  return null;
+}
+
 function getKit(teamId) {
   return M3D_KITS[teamId] || { primary: '#0284C7', accent: '#0F172A', trim: '#FACC15', text: '#FFFFFF' };
 }
@@ -405,7 +411,7 @@ function init3DEngineIfNeeded() {
 }
 
 function build3DMatchState(t1Id, t2Id, commitToSeason = false, label = 'IPL T20 Match', fixtureIdx = null) {
-  const st = window.state;
+  const st = getAppState();
   const team1 = st.teams.find(t => t.id === t1Id) || st.teams[0];
   const team2 = st.teams.find(t => t.id === t2Id) || st.teams.find(t => t.id !== team1.id) || st.teams[1];
 
@@ -498,9 +504,9 @@ function show3DBanner(big, sub) {
 
 function commit3DMatchToSeason() {
   const m = m3dState;
-  if (!m || !m.commitToSeason || m.committed || !window.state || !window.state.seasonData) return;
+  if (!m || !m.commitToSeason || m.committed || !getAppState() || !getAppState().seasonData) return;
   m.committed = true;
-  const s = window.state.seasonData;
+  const s = getAppState().seasonData;
   const A = s.table[m.t1.id], B = s.table[m.t2.id];
   if (!A || !B) return;
 
@@ -585,23 +591,39 @@ function checkInningsTransition() {
 }
 
 window.launch3DBroadcastMatch = (t1Id = null, t2Id = null, commitToSeason = false, label = 'IPL T20 3D Broadcast', fixtureIdx = null) => {
-  const st = window.state;
-  const aId = t1Id || st.humanTeamId || 'SRH';
-  const bId = t2Id || (st.teams.find(t => t.id !== aId)?.id || 'MI');
-  document.getElementById('m3dOverlay').classList.add('open');
+  try {
+    const st = getAppState();
+    if (!st || !st.teams) {
+      alert('Auction state not loaded yet.');
+      return;
+    }
+    const aId = t1Id || st.humanTeamId || 'SRH';
+    const bId = t2Id || (st.teams.find(t => t.id !== aId)?.id || 'MI');
+    document.getElementById('m3dOverlay').classList.add('open');
 
-  const oppSel = document.getElementById('m3dOppSelect');
-  if (oppSel && !oppSel.options.length) {
-    st.teams.forEach(t => oppSel.add(new Option(`vs ${t.id} — ${t.name}`, t.id)));
+    const oppSel = document.getElementById('m3dOppSelect');
+    if (oppSel && !oppSel.options.length) {
+      st.teams.forEach(t => oppSel.add(new Option(`vs ${t.id} — ${t.name}`, t.id)));
+    }
+    if (oppSel) oppSel.value = bId;
+
+    m3dState = build3DMatchState(aId, bId, commitToSeason, label, fixtureIdx);
+    requestAnimationFrame(() => {
+      try {
+        init3DEngineIfNeeded();
+        setupActorsForTeams(m3dState.batTeam, m3dState.bowlTeam);
+        update3DHUD();
+      } catch (err) {
+        const el = document.getElementById('m3dCommText');
+        if (el) el.textContent = '⚠️ 3D Init Error: ' + (err.message || err);
+        console.error(err);
+      }
+    });
+  } catch (err) {
+    const el = document.getElementById('m3dCommText');
+    if (el) el.textContent = '⚠️ 3D Launch Error: ' + (err.message || err);
+    console.error(err);
   }
-  if (oppSel) oppSel.value = bId;
-
-  m3dState = build3DMatchState(aId, bId, commitToSeason, label, fixtureIdx);
-  requestAnimationFrame(() => {
-    init3DEngineIfNeeded();
-    setupActorsForTeams(m3dState.batTeam, m3dState.bowlTeam);
-    update3DHUD();
-  });
 };
 
 window.close3DBroadcastMatch = () => {
